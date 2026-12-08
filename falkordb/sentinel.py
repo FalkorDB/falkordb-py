@@ -176,7 +176,11 @@ def Sentinel_Conn(conn, ssl):
     connection_kwargs = conn.connection_pool.connection_kwargs
 
     # construct sentinel arguments
-    sentinel_kwargs = {}
+    sentinel_kwargs = {
+        name: connection_kwargs[name]
+        for name in ("socket_connect_timeout", "socket_timeout")
+        if connection_kwargs.get(name) is not None
+    }
     if "username" in connection_kwargs:
         sentinel_kwargs["username"] = connection_kwargs["username"]
     if "password" in connection_kwargs:
