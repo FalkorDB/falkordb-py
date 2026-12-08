@@ -120,6 +120,21 @@ def test_falkordb_uses_rediscovering_connection(sentinel):
     assert pool.service_name == "mymaster"
 
 
+def test_falkordb_applies_socket_timeouts_to_sentinel_discovery():
+    with (
+        patch("falkordb.falkordb.Is_Sentinel", return_value=True),
+        patch("falkordb.falkordb.Is_Cluster", return_value=False),
+        patch("redis.Redis.sentinel_masters", return_value={"mymaster": {}}),
+        FalkorDB(port=26379, socket_connect_timeout=2, socket_timeout=45) as db,
+    ):
+        discovery_pool = db.sentinel.sentinels[0].connection_pool
+        master_pool = db.connection.connection_pool
+        for pool in (discovery_pool, master_pool):
+            connection = pool.make_connection()
+            assert connection.socket_connect_timeout == 2
+            assert connection.socket_timeout == 45
+
+
 def test_falkordb_from_tls_url_uses_ssl_connection(sentinel):
     with (
         patch("falkordb.falkordb.Is_Sentinel", return_value=True),
