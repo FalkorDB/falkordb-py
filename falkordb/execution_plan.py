@@ -291,7 +291,7 @@ class ExecutionPlan:
                 profile_stats = ProfileStats(records_produced, execution_time)
                 args.pop(-1)
             return Operation(
-                name, None if len(args) == 0 else args[0].strip(), profile_stats
+                name, None if len(args) == 0 else "|".join(args).strip(), profile_stats
             )
 
         # iterate plan operations
