@@ -14,6 +14,8 @@ def quote_string(v):
 
     v = v.replace("\\", "\\\\")
     v = v.replace('"', '\\"')
+    # the server reads the query only up to the first NUL byte
+    v = v.replace("\x00", "\\u0000")
 
     return f'"{v}"'
 
