@@ -175,11 +175,11 @@ def Sentinel_Conn(conn, ssl):
     # use the same connection arguments e.g. username and password
     connection_kwargs = conn.connection_pool.connection_kwargs
 
-    # construct sentinel arguments
+    # Supplying sentinel_kwargs replaces redis-py's default socket options.
     sentinel_kwargs = {
-        name: connection_kwargs[name]
-        for name in ("socket_connect_timeout", "socket_timeout")
-        if connection_kwargs.get(name) is not None
+        name: value
+        for name, value in connection_kwargs.items()
+        if name.startswith("socket_")
     }
     if "username" in connection_kwargs:
         sentinel_kwargs["username"] = connection_kwargs["username"]

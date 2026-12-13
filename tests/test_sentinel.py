@@ -1,3 +1,4 @@
+from socket import TCP_NODELAY
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -120,12 +121,19 @@ def test_falkordb_uses_rediscovering_connection(sentinel):
     assert pool.service_name == "mymaster"
 
 
-def test_falkordb_applies_socket_timeouts_to_sentinel_discovery():
+def test_falkordb_applies_socket_options_to_sentinel_discovery():
+    keepalive_options = {TCP_NODELAY: 1}
     with (
         patch("falkordb.falkordb.Is_Sentinel", return_value=True),
         patch("falkordb.falkordb.Is_Cluster", return_value=False),
         patch("redis.Redis.sentinel_masters", return_value={"mymaster": {}}),
-        FalkorDB(port=26379, socket_connect_timeout=2, socket_timeout=45) as db,
+        FalkorDB(
+            port=26379,
+            socket_connect_timeout=2,
+            socket_timeout=45,
+            socket_keepalive=True,
+            socket_keepalive_options=keepalive_options,
+        ) as db,
     ):
         discovery_pool = db.sentinel.sentinels[0].connection_pool
         master_pool = db.connection.connection_pool
@@ -133,6 +141,8 @@ def test_falkordb_applies_socket_timeouts_to_sentinel_discovery():
             connection = pool.make_connection()
             assert connection.socket_connect_timeout == 2
             assert connection.socket_timeout == 45
+            assert connection.socket_keepalive
+            assert connection.socket_keepalive_options == keepalive_options
 
 
 def test_falkordb_from_tls_url_uses_ssl_connection(sentinel):
