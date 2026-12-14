@@ -145,6 +145,30 @@ def test_falkordb_applies_socket_options_to_sentinel_discovery():
             assert connection.socket_keepalive_options == keepalive_options
 
 
+@pytest.mark.parametrize(
+    "socket_options", [{}, {"socket_keepalive": False, "socket_timeout": 0}]
+)
+def test_falkordb_leaves_unset_sentinel_socket_options_to_redis(socket_options):
+    with (
+        patch("falkordb.falkordb.Is_Sentinel", return_value=True),
+        patch("falkordb.falkordb.Is_Cluster", return_value=False),
+        patch("redis.Redis.sentinel_masters", return_value={"mymaster": {}}),
+        patch("falkordb.sentinel.Sentinel", wraps=Sentinel) as sentinel_factory,
+        FalkorDB(port=26379, **socket_options),
+    ):
+        sentinel_kwargs = sentinel_factory.call_args.kwargs["sentinel_kwargs"]
+        for key in (
+            "socket_timeout",
+            "socket_connect_timeout",
+            "socket_keepalive",
+            "socket_keepalive_options",
+        ):
+            if key in socket_options:
+                assert sentinel_kwargs[key] == socket_options[key]
+            else:
+                assert key not in sentinel_kwargs
+
+
 def test_falkordb_from_tls_url_uses_ssl_connection(sentinel):
     with (
         patch("falkordb.falkordb.Is_Sentinel", return_value=True),
