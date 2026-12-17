@@ -122,6 +122,8 @@ from falkordb import FalkorDB
 db = FalkorDB(host="localhost", port=26379)
 ```
 
+Use `socket_connect_timeout` to bound each connection attempt and `socket_timeout` to bound each response read. Both settings apply to Sentinel discovery and connections to the master.
+
 A dropped connection or a timeout does not tell whether a write already ran on the server, so a write that fails this way is not sent again: the error is raised to the caller. Reads, and writes that provably never ran (the connection could not be opened, or a demoted master rejected the write as read-only), are retried according to the client's `retry` settings. `FalkorDB` does not retry by default, so pass a `retry` policy to ride out a failover.
 
 To resend writes as well, pass `retry_writes=True`. A resent write may then run twice, so only enable it when your write queries are safe to repeat, for example `MERGE` instead of `CREATE`:
