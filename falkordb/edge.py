@@ -109,9 +109,9 @@ class Edge:
         if not isinstance(rhs, Edge):
             return False
 
-        # Quick positive check, if both IDs are set
-        if self.id is not None and rhs.id is not None and self.id == rhs.id:
-            return True
+        # Quick negative check, if both IDs are set
+        if self.id is not None and rhs.id is not None and self.id != rhs.id:
+            return False
 
         # Source and destination nodes should match
         if self.src_node != rhs.src_node:

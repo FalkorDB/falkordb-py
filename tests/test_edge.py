@@ -55,3 +55,14 @@ def test_comparision():
     assert edge1 != Edge(node3, None, node2)
     assert edge1 != Edge(node2, None, node1)
     assert edge1 != Edge(node1, None, node2, properties={"a": 10})
+
+
+def test_comparison_with_ids():
+    edge = Edge(1, "R", 2, edge_id=7, properties={"x": 1})
+    assert edge == Edge(1, "R", 2, edge_id=7, properties={"x": 1})
+    assert edge != Edge(1, "R", 2, edge_id=8, properties={"x": 1})
+    assert edge != Edge(3, "S", 4, edge_id=7, properties={"y": 2})
+    assert edge != Edge(1, "S", 2, edge_id=7, properties={"x": 1})
+    assert edge != Edge(1, "R", 3, edge_id=7, properties={"x": 1})
+    assert edge != Edge(1, "R", 2, edge_id=7, properties={"x": 2})
+    assert edge == Edge(1, "R", 2, properties={"x": 1})
