@@ -175,8 +175,12 @@ def Sentinel_Conn(conn, ssl):
     # use the same connection arguments e.g. username and password
     connection_kwargs = conn.connection_pool.connection_kwargs
 
-    # construct sentinel arguments
-    sentinel_kwargs = {}
+    # Forward configured socket options and let redis-py supply defaults for unset ones.
+    sentinel_kwargs = {
+        name: value
+        for name, value in connection_kwargs.items()
+        if name.startswith("socket_") and value is not None
+    }
     if "username" in connection_kwargs:
         sentinel_kwargs["username"] = connection_kwargs["username"]
     if "password" in connection_kwargs:
